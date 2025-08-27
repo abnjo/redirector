@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Material Redirector</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        :root {
+            --primary: #5E35B1;
+            --secondary: #00BCD4;
+            --surface-light: #ffffffcc;
+            --surface-dark: #222222cc;
+            --gradient-1: #ff6ec4;
+            --gradient-2: #7873f5;
+            --gradient-3: #42e695;
+            --gradient-4: #fdc094;
+            --blur: 24px;
+            --border-radius: 24px;
+            --transition: 0.4s cubic-bezier(.5, 1, .5, 1);
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: 'Roboto', 'Arial', sans-serif;
+            transition: background 0.3s;
+            background: var(--surface-light);
+            color: #222;
+            overflow: hidden;
+        }
+
+        body[data-dark="true"] {
+            background: var(--surface-dark);
+            color: #eee;
+        }
+
+        #gradient-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+            transition: opacity var(--transition);
+            opacity: 1;
+        }
+
+        body[data-gradient="false"] #gradient-bg {
+            opacity: 0 !important;
+        }
+
+        .centered-box {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--surface-light);
+            border-radius: var(--border-radius);
+            box-shadow: 0 8px 32px 0 rgba(60, 60, 60, 0.14);
+            backdrop-filter: blur(var(--blur));
+            padding: 2.5rem 2.5rem 2rem 2.5rem;
+            min-width: 340px;
+            width: min(90vw, 400px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5rem;
+            z-index: 1;
+            transition: background var(--transition), color var(--transition);
+        }
+
+        body[data-dark="true"] .centered-box {
+            background: var(--surface-dark);
+            color: #eee;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.35);
+        }
+
+        .material-label {
+            font-size: 1.1rem;
+            font-weight: 500;
+            letter-spacing: 0.013em;
+            margin-bottom: 0.25em;
+            opacity: 0.82;
+        }
+
+        .material-input-group {
+            width: 100%;
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .material-input {
+            flex: 1;
+            padding: 0.85em 1.2em;
+            font-size: 1.06rem;
+            border: none;
+            outline: none;
+            border-radius: 12px;
+            background: rgba(200, 200, 200, 0.15);
+            color: inherit;
+            box-shadow: 0 1px 4px rgba(60, 60, 60, 0.10);
+            transition: background 0.2s;
+        }
+
+        body[data-dark="true"] .material-input {
+            background: rgba(40, 40, 40, 0.44);
+            color: #eee;
+        }
+
+        .material-btn {
+            padding: 0.85em 1.7em;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border: none;
+            color: #fff;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1.08rem;
+            cursor: pointer;
+            transition: background 0.18s, box-shadow 0.14s;
+            box-shadow: 0 2px 8px rgba(60, 60, 60, 0.08);
+            outline: none;
+        }
+
+        .material-btn:hover,
+        .material-btn:focus {
+            box-shadow: 0 4px 16px rgba(60, 60, 60, 0.13);
+            filter: brightness(1.1);
+        }
+
+        .toggle-row {
+            display: flex;
+            width: 100%;
+            justify-content: space-between;
+            gap: 0.5em;
+            margin-top: 0.4em;
+        }
+
+        .toggle-switch {
+            display: flex;
+            align-items: center;
+            gap: 0.45em;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .toggle-switch input[type="checkbox"] {
+            display: none;
+        }
+
+        .toggle-slider {
+            width: 36px;
+            height: 20px;
+            background: linear-gradient(90deg, #bbb, #888);
+            border-radius: 10px;
+            position: relative;
+            transition: background 0.24s;
+        }
+
+        .toggle-switch input[type="checkbox"]:checked+.toggle-slider {
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+        }
+
+        .toggle-slider::after {
+            content: '';
+            position: absolute;
+            left: 2px;
+            top: 2px;
+            width: 16px;
+            height: 16px;
+            background: #fff;
+            border-radius: 50%;
+            box-shadow: 0 1px 4px rgba(60, 60, 60, 0.09);
+            transition: left 0.24s;
+        }
+
+        .toggle-switch input[type="checkbox"]:checked+.toggle-slider::after {
+            left: 18px;
+            background: var(--primary);
+        }
+
+        .toggle-label {
+            font-size: 1em;
+            opacity: 0.73;
+        }
+
+        @media (max-width: 500px) {
+            .centered-box {
+                min-width: 0;
+                width: 96vw;
+                padding: 1.5rem 0.5rem 1rem 0.5rem;
+            }
+
+            .material-input-group {
+                flex-direction: column;
+                gap: 0.7em;
+            }
+
+            .toggle-row {
+                flex-direction: column;
+                gap: 0.4em;
+                margin-top: 0.5em;
+            }
+        }
+    </style>
+</head>
+
+<body data-gradient="true" data-dark="false">
+    <canvas id="gradient-bg"></canvas>
+    <main class="centered-box">
+        <div class="material-label">Paste your link to redirect</div>
+        <form id="redirect-form" class="material-input-group" autocomplete="off">
+            <input type="url" id="url-input" class="material-input" placeholder="https://example.com" required>
+            <button type="submit" class="material-btn">Go</button>
+        </form>
+        <div class="toggle-row">
+            <label class="toggle-switch">
+                <input type="checkbox" id="gradient-toggle" checked>
+                <span class="toggle-slider"></span>
+                <span class="toggle-label">Animated Gradient</span>
+            </label>
+            <label class="toggle-switch">
+                <input type="checkbox" id="dark-toggle">
+                <span class="toggle-slider"></span>
+                <span class="toggle-label">Dark Mode</span>
+            </label>
+        </div>
+    </main>
+    <script>
+        // --- Gradient Animation ---
+        const canvas = document.getElementById('gradient-bg');
+        let ctx = canvas.getContext('2d');
+        let W = window.innerWidth, H = window.innerHeight;
+        function resizeCanvas() {
+            W = window.innerWidth; H = window.innerHeight;
+            canvas.width = W; canvas.height = H;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // Multi-color gradient points
+        const colors = [
+            { r: 126, g: 53, b: 177 }, // purple
+            { r: 0, g: 188, b: 212 }, // blue
+            { r: 255, g: 110, b: 196 }, // pink
+            { r: 120, g: 115, b: 245 }, // violet
+            { r: 66, g: 230, b: 149 }, // green
+            { r: 253, g: 192, b: 148 }, // orange
+        ];
+        const points = [];
+        for (let i = 0; i < colors.length; ++i) {
+            points.push({
+                x: Math.random() * W,
+                y: Math.random() * H,
+                angle: Math.random() * Math.PI * 2,
+                speed: 0.35 + Math.random() * 0.18,
+                color: colors[i]
+            });
+        }
+        function rgb(c, a = 1) {
+            return `rgba(${c.r},${c.g},${c.b},${a})`;
+        }
+        let animationOn = true;
+        function drawGradient(ts) {
+            ctx.clearRect(0, 0, W, H);
+            // Draw radial gradients for each point, blend them
+            for (const p of points) {
+                const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, W * 0.7);
+                grad.addColorStop(0, rgb(p.color, 0.55));
+                grad.addColorStop(1, rgb(p.color, 0.01));
+                ctx.globalAlpha = 0.65;
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, W, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+        }
+        function step(ts) {
+            if (!animationOn) return;
+            for (const p of points) {
+                p.x += Math.cos(p.angle) * p.speed;
+                p.y += Math.sin(p.angle) * p.speed;
+                p.angle += (Math.random() - 0.5) * 0.006;
+                // Wrap around edges
+                if (p.x < -W * 0.2) p.x = W * 1.2;
+                if (p.x > W * 1.2) p.x = -W * 0.2;
+                if (p.y < -H * 0.2) p.y = H * 1.2;
+                if (p.y > H * 1.2) p.y = -H * 0.2;
+            }
+            drawGradient(ts);
+            requestAnimationFrame(step);
+        }
+        drawGradient();
+        step();
+        // --- Gradient Toggle ---
+        document.getElementById('gradient-toggle').addEventListener('change', function () {
+            document.body.setAttribute('data-gradient', this.checked ? 'true' : 'false');
+            animationOn = this.checked;
+            if (animationOn) step();
+        });
+
+        // --- Dark Mode Toggle ---
+        document.getElementById('dark-toggle').addEventListener('change', function () {
+            document.body.setAttribute('data-dark', this.checked ? 'true' : 'false');
+        });
+
+        // --- Redirect Logic ---
+        document.getElementById('redirect-form').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const url = document.getElementById('url-input').value.trim();
+            if (!url) return;
+            // Redirect. If no protocol, add https.
+            let redirectUrl = url;
+            if (!/^https?:\/\//i.test(url)) {
+                redirectUrl = 'https://' + url;
+            }
+            window.location.href = redirectUrl;
+        });
+
+        // Set dark mode toggle initial value (system preference)
+        if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.getElementById('dark-toggle').checked = true;
+            document.body.setAttribute('data-dark', 'true');
+        }
+    </script>
+</body>
+
+</html>
