@@ -212,7 +212,7 @@
     <main class="centered-box">
         <div class="material-label">Paste your link to redirect</div>
         <form id="redirect-form" class="material-input-group" autocomplete="off">
-            <input type="url" id="url-input" class="material-input" placeholder="https://example.com" required>
+            <input type="text" id="url-input" class="material-input" placeholder="https://example.com" required>
             <button type="submit" class="material-btn">Go</button>
         </form>
         <div class="toggle-row">
@@ -304,8 +304,21 @@
 
         // --- Dark Mode Toggle ---
         document.getElementById('dark-toggle').addEventListener('change', function () {
-            document.body.setAttribute('data-dark', this.checked ? 'true' : 'false');
+            const isDarkMode = this.checked;
+            document.body.setAttribute('data-dark', isDarkMode ? 'true' : 'false');
+            // Persist the user's dark mode preference
+            localStorage.setItem('dark-mode-set', 'true');
         });
+
+        // Set dark mode toggle initial value (system preference)
+        if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            const darkModeToggle = document.getElementById('dark-toggle');
+            // Only set the initial value if it hasn't been explicitly set by the user
+            if (!localStorage.getItem('dark-mode-set')) {
+                darkModeToggle.checked = true;
+                document.body.setAttribute('data-dark', 'true');
+            }
+        }
 
         // --- Redirect Logic ---
         document.getElementById('redirect-form').addEventListener('submit', function (e) {
@@ -319,12 +332,6 @@
             }
             window.location.href = redirectUrl;
         });
-
-        // Set dark mode toggle initial value (system preference)
-        if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
-            document.getElementById('dark-toggle').checked = true;
-            document.body.setAttribute('data-dark', 'true');
-        }
     </script>
 </body>
 
